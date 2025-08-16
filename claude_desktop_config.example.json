@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "calibre-library": {
+  "command": "C:/path/to/your/project/.venv/Scripts/python.exe",
+      "args": [
+  "C:/path/to/your/project/calibre_mcp_server.py"
+      ],
+  "cwd": "C:/path/to/your/project",
+      "env": {
+  "PYTHONUTF8": "1",
+  "CALIBRE_CONFIG_PATH": "C:/path/to/your/project/config.local.json"
+      }
+    }
+  }
+}

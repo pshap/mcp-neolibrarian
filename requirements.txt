@@ -1,0 +1,19 @@
+# MCP Python SDK (includes FastMCP interface)
+mcp[cli]>=1.12.4,<2.0.0
+
+# Calibre integration
+calibre
+
+# Content extraction libraries
+ebooklib>=0.18.0          # EPUB support
+beautifulsoup4>=4.12.0    # HTML parsing for EPUB
+PyPDF2>=3.0.0             # PDF support
+# kindle-unpack            # MOBI support (optional, complex install)
+
+# Type hints and data validation
+typing-extensions>=4.0.0
+pydantic>=2.0.0,<3.0.0
+
+# Development and testing
+pytest>=7.0.0
+pytest-asyncio>=0.21.0
