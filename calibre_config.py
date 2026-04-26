@@ -107,6 +107,31 @@ class CalibreConfig:
     def has_fts_database(self) -> bool:
         """Check if full-text search database exists."""
         return self.get_fts_db_path().exists()
+
+    def get_calibre_binary_path(self) -> Path:
+        """Get path to the Calibre binary directory."""
+        if "calibre_binary_path" in self.config:
+            return Path(self.config["calibre_binary_path"])
+        return self.calibre_path / "bin"
+
+    def get_calibre_env(self) -> Dict[str, str]:
+        """Get environment variables needed to run calibre binaries.
+
+        Includes PATH and LD_LIBRARY_PATH pointing to the Calibre lib directory.
+        """
+        import os
+        binary_path = self.get_calibre_binary_path()
+        # Calibre is installed at /home/pshap/.calibre with bin/ and lib/ as siblings
+        calibre_home = Path("/home/pshap/.calibre")
+        calibre_lib = calibre_home / "lib"
+
+        env = dict(os.environ)
+        # Prepend calibre bin and home to PATH
+        env["PATH"] = f"{binary_path}:{calibre_home}:{env.get('PATH', '')}"
+        # Set library path for libcalibre-launcher.so etc
+        env["LD_LIBRARY_PATH"] = f"{calibre_lib}:{env.get('LD_LIBRARY_PATH', '')}"
+        return env
+        return self.get_fts_db_path().exists()
     
     def ping(self) -> Dict[str, Any]:
         """Test configuration and paths."""

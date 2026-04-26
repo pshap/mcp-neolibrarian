@@ -235,6 +235,40 @@ def search_content(
 
 
 @mcp.tool()
+def search_library(
+    query: str,
+    ctx: CalCtx,
+    include_snippets: bool = False,
+    limit: int = 20,
+) -> Dict[str, Any]:
+    """Search across all book content in the library using Calibre's full-text search.
+
+    This uses Calibre's native FTS engine (calibredb fts_search) for fast full-text
+    search across all 118K+ books in the library. Returns book metadata plus optional
+    text snippets around each match.
+
+    Args:
+        query: Search query string (e.g. "cleopatra caesar rome")
+        include_snippets: Include text snippets around matches (slower, default: False)
+        limit: Maximum number of results to return (default: 20)
+    """
+    if not query.strip():
+        return {"status": "error", "message": "Search query cannot be empty"}
+
+    result = get_client(ctx).fts_search_calibre(
+        query.strip(),
+        include_snippets=include_snippets,
+        timeout=120,
+    )
+
+    if result.get("status") == "success" and limit:
+        result["results"] = result.get("results", [])[:limit]
+        result["displayed_results"] = len(result["results"])
+
+    return result
+
+
+@mcp.tool()
 def search_multiple_books(
     book_ids: List[int],
     query: str,

@@ -6,6 +6,8 @@ and full-text search across book content.
 """
 
 import logging
+import subprocess
+import json
 from typing import Dict, Any, Optional, List
 import difflib
 
@@ -258,6 +260,96 @@ class CalibreClient:
             }
         
         return self._full_text_search.get_search_statistics()
+
+    def fts_search_calibre(
+        self,
+        query: str,
+        include_snippets: bool = False,
+        restrict_to_book_ids: Optional[List[int]] = None,
+        timeout: int = 120,
+    ) -> Dict[str, Any]:
+        """Search library content using calibre's built-in FTS (calibredb fts_search).
+
+        This uses the calibre binary which has the calibre tokenizer, making it
+        significantly faster than raw SQL LIKE queries on the FTS database.
+
+        Args:
+            query: Search query string
+            include_snippets: Include text snippets around matches (slower)
+            restrict_to_book_ids: Optional list of book IDs to restrict search to
+            timeout: Command timeout in seconds (default 120)
+
+        Returns:
+            Search results with book metadata and optional snippets
+        """
+        import time
+        try:
+            calibredb_path = self.config.get_calibre_binary_path() / "calibredb"
+            env = self.config.get_calibre_env()
+
+            cmd = [
+                str(calibredb_path),
+                "--with-library", str(self.config.library_path),
+                "fts_search",
+            ]
+
+            if include_snippets:
+                cmd.append("--include-snippets")
+
+            if restrict_to_book_ids:
+                ids_str = ",".join(str(bid) for bid in restrict_to_book_ids)
+                cmd.extend(["--restrict-to", f"ids:{ids_str}"])
+
+            cmd.extend(["--output-format=json", query])
+
+            t0 = time.time()
+            result = subprocess.run(
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
+                env=env,
+            )
+            elapsed = time.time() - t0
+
+            if result.returncode != 0:
+                return {
+                    "status": "error",
+                    "message": f"calibredb failed: {result.stderr.strip()}",
+                    "elapsed_seconds": elapsed,
+                }
+
+            raw_results = json.loads(result.stdout)
+
+            enhanced = []
+            for item in raw_results:
+                book_id = item.get("book_id")
+                if not book_id:
+                    continue
+
+                book_meta = self.get_book_details(book_id)
+                enhanced_item = {
+                    "book_id": book_id,
+                    "title": book_meta.get("title", "Unknown"),
+                    "authors": book_meta.get("authors", []),
+                    "has_snippet": bool(item.get("snippets")),
+                    "snippets": item.get("snippets", []) if include_snippets else [],
+                    "result_count": item.get("result_count", 0),
+                }
+                enhanced.append(enhanced_item)
+
+            return {
+                "status": "success",
+                "query": query,
+                "total_results": len(enhanced),
+                "elapsed_seconds": round(elapsed, 2),
+                "results": enhanced,
+            }
+
+        except subprocess.TimeoutExpired:
+            return {"status": "error", "message": "Search timed out", "elapsed_seconds": timeout}
+        except Exception as e:
+            return {"status": "error", "message": str(e)}
     
     # New unified and batch methods
     def unified_search(self, query: str = "", filters: Dict[str, Any] = None, 
