@@ -81,16 +81,15 @@ class CalibreConfig:
             return json.load(f)
     
     def _validate_setup(self) -> None:
-        """Validate Calibre installation and library paths."""
-        if not self.calibre_debug.exists():
-            raise FileNotFoundError(f"Calibre executable not found: {self.calibre_debug}")
-        
+        """Validate Calibre library paths (calibre binary check skipped for MCP-only use)."""
         if not self.library_path.exists():
             raise FileNotFoundError(f"Library path not found: {self.library_path}")
         
         metadata_db = self.library_path / "metadata.db"
         if not metadata_db.exists():
             raise FileNotFoundError(f"Calibre library database not found: {metadata_db}")
+        
+        # NOTE: calibre-debug binary check bypassed — not needed for read-only MCP operation
     
     def get_metadata_db_path(self) -> Path:
         """Get path to the Calibre metadata database."""
@@ -117,7 +116,7 @@ class CalibreConfig:
             metadata_db_exists = self.get_metadata_db_path().exists()
             fts_db_exists = self.has_fts_database()
             
-            if calibre_exists and library_exists and metadata_db_exists:
+            if library_exists and metadata_db_exists:
                 return {
                     "status": "connected",
                     "library_path": str(self.library_path),
