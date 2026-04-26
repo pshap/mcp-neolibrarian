@@ -1,85 +1,16 @@
+# Local configuration (contains absolute paths)
+config.local.json
+
 # Python
 __pycache__/
 *.py[cod]
-*$py.class
 *.so
-.Python
-build/
-develop-eggs/
-dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
-*.egg-info/
-.installed.cfg
-*.egg
-MANIFEST
 
-# Virtual environments
+# Environment
 .env
 .venv
-env/
-venv/
-ENV/
-env.bak/
-venv.bak/
 
 # IDE
 .vscode/
 .idea/
-/.claude/
 *.swp
-*.swo
-*~
-
-# OS
-.DS_Store
-.DS_Store?
-._*
-.Spotlight-V100
-.Trashes
-ehthumbs.db
-Thumbs.db
-
-# Logs
-*.log
-
-# Local configuration overrides (keep example configs in repo)
-config.local.json
-*.local.json
-
-# Calibre library data and databases
-*.db
-*.db-journal
-*.db-shm
-*.db-wal
-full-text-search.db*
-metadata.db*
-
-# Large data files and caches
-*.sqlite
-*.sqlite3
-cache/
-.cache/
-data/
-
-# Temporary files
-*.tmp
-*.temp
-temp_*
-scratch_*
-
-# Performance and debugging files
-*.prof
-*.profile
-performance_*.json
-debug_*.json
-
-# Docs to ignore
-CLAUDE.md
